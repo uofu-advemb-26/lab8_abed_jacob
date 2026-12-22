@@ -88,32 +88,38 @@ void sender_task(void *params) {
     }
 }
 
-// void sender_task(void *params) {
-//     //LOWER PRIORITY VERSION
-//     struct can2040_msg message = {0};
-//     //higher id number, lower priority for CAN
-//     message.id = 0x124;
-//     message.dlc = 2;
+void sender_task(void *params) {
+    //LOWER PRIORITY VERSION
+    struct can2040_msg message = {0};
+    //higher id number, lower priority for CAN
+    message.id = 0x124;
+    message.dlc = 2;
 
-//     uint8_t counter = 0;
+    uint8_t counter = 0;
 
-//     //periodically send messages (only put this function on one board)
-//     while (1) {
-//         message.data[0] = counter;
-//         message.data[1] = 0x55;
+    //periodically send messages (only put this function on one board)
+    while (1) {
+        message.data[0] = counter;
+        message.data[1] = 0x55;
 
-//         int result = can2040_transmit(&cbus, &message);
+        int result = can2040_transmit(&cbus, &message);
 
-//         if (result == 0) {
-//             printf("CAN message queued: %u\n", counter);
-//             counter++;
-//         } else {
-//             printf("CAN transmit queue full\n");
-//         }
+        if (result == 0) {
+            printf("CAN message queued: %u\n", counter);
+            counter++;
+        } else {
+            printf("CAN transmit queue full\n");
+        }
 
-//         vTaskDelay(pdMS_TO_TICKS(1000));
-//     }
-// }
+        // vTaskDelay(pdMS_TO_TICKS(1000)); non busy wait delay
+
+        // busy_wait_us_32(100); 1/10 millisecond, not enough delay, did not see both messages
+        // busy_wait_us_32(300); 3/10 millisecond, not enough delay, did not see both messages
+        // busy_wait_us_32(500); 5/10 millisecond, not enough delay, did not see both messages consistently
+        // busy_wait_us_32(1000); 1 millisecond, not enough delay, did not see both messages consistently
+        busy_wait_us_32(1100); //1100 is enough delay for me to see both consistently
+    }
+}
 
 //Both microcontrollers run sender and reciever(main) tasks, so both microcontrollers can both send and recieve.
 int main(void) {
