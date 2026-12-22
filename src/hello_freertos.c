@@ -60,9 +60,12 @@ void main_task(__unused void *params) {
         }
     }
 }
+
 void sender_task(void *params) {
+    //HIGHER PRIORITY VERSION
     struct can2040_msg message = {0};
 
+    //higher id number, lower priority for CAN
     message.id = 0x123;
     message.dlc = 2;
 
@@ -84,6 +87,35 @@ void sender_task(void *params) {
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
+
+// void sender_task(void *params) {
+//     //LOWER PRIORITY VERSION
+//     struct can2040_msg message = {0};
+//     //higher id number, lower priority for CAN
+//     message.id = 0x124;
+//     message.dlc = 2;
+
+//     uint8_t counter = 0;
+
+//     //periodically send messages (only put this function on one board)
+//     while (1) {
+//         message.data[0] = counter;
+//         message.data[1] = 0x55;
+
+//         int result = can2040_transmit(&cbus, &message);
+
+//         if (result == 0) {
+//             printf("CAN message queued: %u\n", counter);
+//             counter++;
+//         } else {
+//             printf("CAN transmit queue full\n");
+//         }
+
+//         vTaskDelay(pdMS_TO_TICKS(1000));
+//     }
+// }
+
+//Both microcontrollers run sender and reciever(main) tasks, so both microcontrollers can both send and recieve.
 int main(void) {
     stdio_init_all();
 
